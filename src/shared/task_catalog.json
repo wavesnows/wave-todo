@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "kinds": {
     "long": {
       "label": "写长文",
@@ -14,35 +14,11 @@
           "type": "select",
           "options": [
             {
-              "value": "book_agents_snow",
-              "label": "深入Agent工程（snow）",
+              "value": "flow_company",
+              "label": "看懂一家公司（flow）",
               "fields": {
-                "source_lib": "book_agents_snow",
-                "target": "snow"
-              }
-            },
-            {
-              "value": "book_agents_system",
-              "label": "深入Agent（system）",
-              "fields": {
-                "source_lib": "book_agents_system",
-                "target": "system"
-              }
-            },
-            {
-              "value": "book_frontier_snow",
-              "label": "微软 Frontier 实战（snow）",
-              "fields": {
-                "source_lib": "book_frontier_snow",
-                "target": "snow"
-              }
-            },
-            {
-              "value": "book_frontier_system",
-              "label": "Frontier Firm 思维（system）",
-              "fields": {
-                "source_lib": "book_frontier_system",
-                "target": "system"
+                "source_lib": "flow_company",
+                "target": "flow"
               }
             },
             {
@@ -183,6 +159,16 @@
           ]
         },
         {
+          "name": "category",
+          "label": "分册/主题（可选，过滤自动选题）",
+          "type": "text",
+          "output": "category",
+          "max_length": 100,
+          "task_types": [
+            "article-mini"
+          ]
+        },
+        {
           "name": "source",
           "label": "已有文章路径（可选）",
           "type": "text",
@@ -251,6 +237,228 @@
           "label": "草稿路径（可选，留空选最旧的合格草稿）",
           "type": "text",
           "output": "source",
+          "max_length": 1000
+        }
+      ]
+    },
+    "toutiao": {
+      "label": "头条改写",
+      "task_type": "article-toutiao",
+      "defaults": {},
+      "fields": [
+        {
+          "name": "url",
+          "label": "外部文章 URL（可选，与文字素材二选一）",
+          "type": "text",
+          "output": "url",
+          "max_length": 1000
+        },
+        {
+          "name": "text",
+          "label": "文字素材（可选，粘贴想法或素材）",
+          "type": "text",
+          "output": "text",
+          "max_length": 8000
+        },
+        {
+          "name": "days",
+          "label": "扫描最近 N 天（无素材时，默认 7）",
+          "type": "text",
+          "output": "days",
+          "max_length": 3,
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "name": "max",
+          "label": "一次改写篇数（默认 1）",
+          "type": "text",
+          "output": "max",
+          "max_length": 2,
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "name": "with_cover_gen",
+          "label": "改写后生成 Agnes 封面",
+          "type": "boolean",
+          "default": true,
+          "output": "no_cover_gen",
+          "invert": true
+        }
+      ]
+    },
+    "xhs": {
+      "label": "小红书图文",
+      "task_type": "article-xhs",
+      "defaults": {},
+      "fields": [
+        {
+          "name": "series",
+          "label": "系列",
+          "type": "select",
+          "options": [
+            {
+              "value": "思维模型图鉴",
+              "label": "思维模型图鉴（system）",
+              "fields": {
+                "series": "思维模型图鉴"
+              }
+            },
+            {
+              "value": "AI工具速览",
+              "label": "AI工具速览（snow）",
+              "fields": {
+                "series": "AI工具速览"
+              }
+            },
+            {
+              "value": "小知识",
+              "label": "小知识（once）",
+              "fields": {
+                "series": "小知识"
+              }
+            }
+          ]
+        },
+        {
+          "name": "source",
+          "label": "指定源文章 md（可选，不填则自动选取）",
+          "type": "text",
+          "output": "source",
+          "max_length": 1000
+        }
+      ]
+    },
+    "xhs-publish": {
+      "label": "小红书发布",
+      "task_type": "article-xhs-publish",
+      "defaults": {},
+      "fields": [
+        {
+          "name": "series",
+          "label": "系列（可选，不填则随机）",
+          "type": "text",
+          "output": "series",
+          "max_length": 100
+        },
+        {
+          "name": "source",
+          "label": "note.md 或其所在目录（可选）",
+          "type": "text",
+          "output": "source",
+          "max_length": 1000,
+          "allow_dir": true
+        }
+      ]
+    },
+    "image": {
+      "label": "文章配图",
+      "task_type": "article-image",
+      "defaults": {},
+      "fields": [
+        {
+          "name": "source",
+          "label": "文章 md 路径",
+          "type": "text",
+          "output": "source",
+          "max_length": 1000
+        },
+        {
+          "name": "target",
+          "label": "目标公众号",
+          "type": "select",
+          "options": [
+            {
+              "value": "once",
+              "label": "once",
+              "fields": {
+                "target": "once"
+              }
+            },
+            {
+              "value": "snow",
+              "label": "snow",
+              "fields": {
+                "target": "snow"
+              }
+            },
+            {
+              "value": "system",
+              "label": "system",
+              "fields": {
+                "target": "system"
+              }
+            },
+            {
+              "value": "flow",
+              "label": "flow",
+              "fields": {
+                "target": "flow"
+              }
+            },
+            {
+              "value": "toutiao",
+              "label": "toutiao",
+              "fields": {
+                "target": "toutiao"
+              }
+            }
+          ]
+        },
+        {
+          "name": "image_type",
+          "label": "图片类型",
+          "type": "select",
+          "options": [
+            {
+              "value": "cover",
+              "label": "头图",
+              "fields": {
+                "image_type": "cover"
+              }
+            },
+            {
+              "value": "content",
+              "label": "内容配图",
+              "fields": {
+                "image_type": "content"
+              }
+            },
+            {
+              "value": "diagram",
+              "label": "架构图",
+              "fields": {
+                "image_type": "diagram"
+              }
+            },
+            {
+              "value": "all",
+              "label": "全部",
+              "fields": {
+                "image_type": "all"
+              }
+            }
+          ]
+        },
+        {
+          "name": "insert",
+          "label": "生成后插入正文（仅 content 有效）",
+          "type": "boolean",
+          "default": true,
+          "output": "no_insert",
+          "invert": true
+        }
+      ]
+    },
+    "check": {
+      "label": "长文达标检查",
+      "task_type": "article-check",
+      "defaults": {},
+      "fields": [
+        {
+          "name": "article",
+          "label": "草稿 md 绝对路径",
+          "type": "text",
+          "output": "article",
           "max_length": 1000
         }
       ]

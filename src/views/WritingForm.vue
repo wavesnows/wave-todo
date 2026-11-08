@@ -12,7 +12,7 @@
         <button :class="['tab', activeTab==='rewrite'&&'active']" @click="activeTab='rewrite'">改写/创作</button>
         <button :class="['tab', activeTab==='mini'&&'active']"    @click="activeTab='mini'">mini 图文</button>
         <button :class="['tab', activeTab==='toutiao'&&'active']" @click="activeTab='toutiao'">头条</button>
-        <button :class="['tab', activeTab==='novel'&&'active']"   @click="activeTab='novel'">小说</button>
+        <button :class="['tab', activeTab==='xhs'&&'active']"     @click="activeTab='xhs'">小红书</button>
       </div>
 
       <!-- 改写/创作 -->
@@ -91,6 +91,10 @@
           <input :disabled="isDiagram" v-model="mini.entry" class="text-input" placeholder="条目名，如：伽利略"/>
         </div>
         <div class="field">
+          <label class="field-label">分册/主题 <span class="optional">（可选，过滤自动选题）</span></label>
+          <input :disabled="isDiagram" v-model="mini.category" class="text-input" placeholder="如：分卷名或主题分类"/>
+        </div>
+        <div class="field">
           <label class="field-label">或指定 md 文件路径 <span class="optional">（可选，直接用已有文章）</span></label>
           <input :disabled="!isDiagram" v-model="mini.source" class="text-input" placeholder="article-wx 下的 md 文件路径"/>
         </div>
@@ -99,7 +103,7 @@
       <!-- 头条 -->
       <template v-if="activeTab==='toutiao'">
         <div class="field">
-          <label class="field-label">素材 <span class="optional">（可选，不填则自动从近期文章挑选）</span></label>
+          <label class="field-label">素材 <span class="optional">（可选，不填则自动从 snow/system 近期文章挑选）</span></label>
           <textarea v-model="tt.body" class="body-input" placeholder="粘贴 URL 或写文字素材..." rows="5"/>
         </div>
         <div v-if="!tt.body.trim()" class="field">
@@ -110,19 +114,34 @@
               @click="tt.days=d">{{ d }}天</button>
           </div>
         </div>
-      </template>
-
-      <!-- 小说写作 -->
-      <template v-if="activeTab==='novel'">
         <div class="field">
-          <label class="field-label">选择小说</label>
-          <select v-model="nw.novel" class="text-input">
-            <option value="西游：我看穿了所有大佬的底牌">西游：我看穿了所有大佬的底牌</option>
-          </select>
+          <label class="field-label">一次改写篇数 <span class="optional">（无素材时，默认 1）</span></label>
+          <input v-model.number="tt.max" type="number" min="1" class="text-input" placeholder="默认 1 篇"/>
         </div>
         <div class="field">
-          <label class="field-label">指定章节 <span class="optional">（可选，不填则自动写下一张，指定则重写）</span></label>
-          <input v-model.number="nw.chapter" type="number" min="1" class="text-input" placeholder="不填 = 自动写下一章"/>
+          <label class="field-label">选项</label>
+          <div class="checkbox-list">
+            <label class="checkbox-row">
+              <input type="checkbox" v-model="tt.withCoverGen"/>
+              <span>改写后生成 Agnes 封面</span>
+            </label>
+          </div>
+        </div>
+      </template>
+
+      <!-- 小红书 -->
+      <template v-if="activeTab==='xhs'">
+        <div class="field">
+          <label class="field-label">系列</label>
+          <div class="radio-group">
+            <button v-for="s in xhsSeries" :key="s.value"
+              :class="['radio-btn', xhs.series===s.value&&'active']"
+              @click="xhs.series=s.value">{{ s.label }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">指定源文章 md <span class="optional">（可选，不填则自动从已发布文章选取）</span></label>
+          <input v-model="xhs.source" class="text-input" placeholder="article-wx 下的 md 文件路径"/>
         </div>
       </template>
 
@@ -174,16 +193,17 @@ function detectContentType() {
 }
 
 // ── mini 图文 ──────────────────────────────────────────────
-const mini = ref({ series: '起源', entry: '', source: '', account: 'once' })
+const mini = ref({ series: '起源', entry: '', category: '', source: '', account: 'once' })
 const isDiagram = computed(() => ['snow','system','flow'].includes(mini.value.series))
 const longSeries = catalog.kinds.long.fields[0].options
 const miniSeriesOnce = catalog.kinds.mini.fields[0].options.filter(o => !o.task_type).map(o => ({value:o.value,label:o.label,account:o.fields.account}))
 
 // ── 头条 ────────────────────────────────────────────────────
-const tt = ref({ body: '', days: 7 })
+const tt = ref({ body: '', days: 7, max: null, withCoverGen: true })
 
-// ── 小说写作 ──────────────────────────────────────────────
-const nw = ref({ novel: '西游：我看穿了所有大佬的底牌', chapter: null })
+// ── 小红书 ──────────────────────────────────────────────────
+const xhs = ref({ series: '思维模型图鉴', source: '' })
+const xhsSeries = catalog.kinds.xhs.fields[0].options
 
 // ── 提交禁用 ─────────────────────────────────────────────────
 const submitDisabled = computed(() => {
@@ -193,7 +213,7 @@ const submitDisabled = computed(() => {
   }
   if (activeTab.value === 'mini')    return !mini.value.series
   if (activeTab.value === 'toutiao') return false
-  if (activeTab.value === 'novel')   return !nw.value.novel
+  if (activeTab.value === 'xhs')     return !xhs.value.series
   return true
 })
 
@@ -229,32 +249,32 @@ function buildFile() {
   }
 
   if (activeTab.value === 'mini') {
-    return buildTask(catalog, 'mini', {series:mini.value.series, ...(isDiagram.value ? {source:mini.value.source} : {entry:mini.value.entry})}, newRequestId())
+    const vals = { series: mini.value.series }
+    if (isDiagram.value) {
+      if (mini.value.source) vals.source = mini.value.source
+    } else {
+      if (mini.value.entry) vals.entry = mini.value.entry
+      if (mini.value.category) vals.category = mini.value.category
+    }
+    return buildTask(catalog, 'mini', vals, newRequestId())
   }
 
   if (activeTab.value === 'toutiao') {
-    const filename = `${date}-${time}.article-toutiao.md`
-    const lines = ['---', `created: ${created}`]
-    if (tt.value.body.trim()) {
-      const firstLine = tt.value.body.trim().split('\n')[0].trim()
-      if (/^https?:\/\//.test(firstLine)) {
-        lines.push(`url: ${firstLine}`)
-      } else {
-        lines.push(`text: ${tt.value.body.trim()}`)
-      }
+    const vals = { with_cover_gen: tt.value.withCoverGen }
+    const body = tt.value.body.trim()
+    if (body) {
+      const firstLine = body.split('\n')[0].trim()
+      if (/^https?:\/\//.test(firstLine)) vals.url = firstLine
+      else vals.text = body
     } else {
-      lines.push(`days: ${tt.value.days}`)
+      vals.days = String(tt.value.days)
     }
-    lines.push('', '---', '')
-    return { filename, content: lines.join('\n') }
+    if (tt.value.max) vals.max = String(tt.value.max)
+    return buildTask(catalog, 'toutiao', vals, newRequestId())
   }
 
-  if (activeTab.value === 'novel') {
-    const filename = `${date}-${time}.novel-write.md`
-    const lines = ['---', `created: ${created}`, `novel: ${nw.value.novel}`]
-    if (nw.value.chapter) lines.push(`chapter: ${nw.value.chapter}`)
-    lines.push('', '---', '')
-    return { filename, content: lines.join('\n') }
+  if (activeTab.value === 'xhs') {
+    return buildTask(catalog, 'xhs', {series: xhs.value.series, source: xhs.value.source}, newRequestId())
   }
 
   throw new Error('unknown tab')
@@ -281,11 +301,11 @@ async function handleSubmit() {
         contentType.value = 'create'
         materialTitle.value = ''
       } else if (activeTab.value === 'mini') {
-        mini.value = { series: '起源', entry: '' }
+        mini.value = { series: '起源', entry: '', category: '', source: '', account: 'once' }
       } else if (activeTab.value === 'toutiao') {
-        tt.value = { body: '', days: 7 }
-      } else if (activeTab.value === 'novel') {
-        nw.value = { novel: '西游：我看穿了所有大佬的底牌', chapter: null }
+        tt.value = { body: '', days: 7, max: null, withCoverGen: true }
+      } else if (activeTab.value === 'xhs') {
+        xhs.value = { series: '思维模型图鉴', source: '' }
       }
     }, 3000)
   } catch (e) {

@@ -30,7 +30,7 @@ export function buildTask(catalog, kind, values, requestId, created = new Date()
     if (f.name === 'source' || (kind === 'publish' && f.name === 'series')) {
       if (f.name === 'series' && /^[\/~]/.test(value)) throw Error('系列目录必须相对于草稿目录');
       if (/[\\\r\n]/.test(value) || value.split('/').includes('..')) throw Error('路径不能包含上级目录或换行');
-      if (f.name === 'source' && !value.toLowerCase().endsWith('.md')) throw Error('文章路径必须以 .md 结尾');
+      if (f.name === 'source' && !f.allow_dir && !value.toLowerCase().endsWith('.md')) throw Error('文章路径必须以 .md 结尾');
     }
     fields[f.output] = value;
   }

@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div v-if="pub.target !== 'toutiao'" class="field">
+      <div v-if="pub.target !== 'toutiao' && pub.target !== 'xhs'" class="field">
         <label class="field-label">文章类型</label>
         <div class="radio-group">
           <button :class="['radio-btn', pub.articleType==='mini'&&'active']" @click="pub.articleType='mini'">mini 图文</button>
@@ -40,7 +40,7 @@
       </template>
 
       <!-- 非小说类型显示系列/文件路径 -->
-      <template v-if="pub.articleType!=='novel'">
+      <template v-if="pub.articleType!=='novel' && pub.target !== 'xhs'">
         <div class="field">
           <label class="field-label">系列 <span class="optional">（可选，不填则随机）</span></label>
           <input v-model="pub.series" class="text-input" placeholder="例：成长的箴言"/>
@@ -49,6 +49,19 @@
         <div class="field">
           <label class="field-label">指定文件路径 <span class="optional">（可选，不填则随机选一篇）</span></label>
           <input v-model="pub.source" class="text-input" placeholder="起源/伽利略 或 ~/完整路径"/>
+        </div>
+      </template>
+
+      <!-- 小红书专属字段 -->
+      <template v-if="pub.target === 'xhs'">
+        <div class="field">
+          <label class="field-label">系列 <span class="optional">（可选，不填则随机）</span></label>
+          <input v-model="pub.series" class="text-input" placeholder="如：思维模型图鉴"/>
+        </div>
+
+        <div class="field">
+          <label class="field-label">note.md 或其所在目录 <span class="optional">（可选，不填则随机）</span></label>
+          <input v-model="pub.source" class="text-input" placeholder="~/wavesnow/.../note.md 或目录"/>
         </div>
       </template>
 
@@ -74,7 +87,7 @@ const router = useRouter()
 const storage = useStorage()
 
 const pub = ref({ target: 'once', articleType: 'mini', series: '', source: '', novel: '', chapter: '' })
-const pubTargets = ['once', 'snow', 'system', 'flow', 'toutiao']
+const pubTargets = ['once', 'snow', 'system', 'flow', 'toutiao', 'xhs']
 const submitting = ref(false)
 const error = ref('')
 const success = ref(false)
@@ -92,6 +105,7 @@ function nowStr() {
 function buildFile() {
   const { date, time, created } = nowStr()
   const isToutiao = pub.value.target === 'toutiao'
+  const isXhs = pub.value.target === 'xhs'
   const isNovel = pub.value.articleType === 'novel' && !isToutiao
 
   // 小说发布 → novel-publish 任务
@@ -101,6 +115,11 @@ function buildFile() {
     if (pub.value.chapter.trim()) lines.push(`chapter: ${pub.value.chapter.trim()}`)
     lines.push('', '---', '')
     return { filename, content: lines.join('\n') }
+  }
+
+  // 小红书发布 → article-xhs-publish 任务
+  if (isXhs) {
+    return buildTask(catalog, 'xhs-publish', {series: pub.value.series, source: pub.value.source}, newRequestId())
   }
 
   if (!isToutiao) {

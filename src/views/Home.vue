@@ -10,7 +10,7 @@
         <div class="card-icon">✍️</div>
         <div class="card-body">
           <div class="card-title">写作任务</div>
-          <div class="card-desc">改写 / mini 图文 / 头条</div>
+          <div class="card-desc">改写 / mini 图文 / 头条 / 小红书</div>
         </div>
         <div class="card-arrow">›</div>
       </div>
@@ -19,7 +19,7 @@
         <div class="card-icon">📤</div>
         <div class="card-body">
           <div class="card-title">发布任务</div>
-          <div class="card-desc">发布已有文章到草稿箱</div>
+          <div class="card-desc">发布到微信 / 头条 / 小红书</div>
         </div>
         <div class="card-arrow">›</div>
       </div>
@@ -28,7 +28,7 @@
         <div class="card-icon">🔧</div>
         <div class="card-body">
           <div class="card-title">临时任务</div>
-          <div class="card-desc">手动触发日报等</div>
+          <div class="card-desc">日报 / 同步 / 配图 / 检查</div>
         </div>
         <div class="card-arrow">›</div>
       </div>
