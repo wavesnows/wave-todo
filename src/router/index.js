@@ -12,6 +12,11 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/intervention',
+    component: () => import('../views/InterventionForm.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/writing',
     component: () => import('../views/WritingForm.vue'),
     meta: { requiresAuth: true },

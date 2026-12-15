@@ -6,6 +6,15 @@
     </header>
 
     <div class="card-list">
+      <div class="card" @click="router.push('/intervention')">
+        <div class="card-icon">◎</div>
+        <div class="card-body">
+          <div class="card-title">人工介入</div>
+          <div class="card-desc">Flow 单次复检 · 跳转受信 Console</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+
       <div class="card" @click="router.push('/writing')">
         <div class="card-icon">✍️</div>
         <div class="card-body">

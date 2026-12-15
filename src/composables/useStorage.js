@@ -2,6 +2,7 @@
 const TOKEN_KEY      = 'wavetodo_token'
 const REPO_KEY       = 'wavetodo_repo'
 const DRAFTS_DIR_KEY = 'wavetodo_drafts_dir'
+const CONSOLE_URL_KEY = 'wavetodo_console_url'
 
 export function useStorage() {
   function getToken() {
@@ -40,5 +41,13 @@ export function useStorage() {
     localStorage.setItem(DRAFTS_DIR_KEY, dir)
   }
 
-  return { getToken, setToken, clearToken, getRepo, setRepo, getDraftsDir, setDraftsDir }
+  function getConsoleUrl() {
+    return localStorage.getItem(CONSOLE_URL_KEY) || ''
+  }
+
+  function setConsoleUrl(url) {
+    localStorage.setItem(CONSOLE_URL_KEY, url)
+  }
+
+  return { getToken, setToken, clearToken, getRepo, setRepo, getDraftsDir, setDraftsDir, getConsoleUrl, setConsoleUrl }
 }
